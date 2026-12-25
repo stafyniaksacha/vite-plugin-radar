@@ -109,7 +109,10 @@ export function VitePluginRadar({
 
       // load only configured injectors; Promise.all keeps registry order
       const groups = await Promise.all(active.map(async (entry) => {
-        const inject = (await entry.load()).default
+        // In the CJS build, `import()` of a chunk resolves to
+        // `{ default: module.exports }`, which nests the injector one level deeper.
+        const loaded: any = (await entry.load()).default
+        const inject = loaded.default ?? loaded
 
         return inject(options[entry.key])
       }))
